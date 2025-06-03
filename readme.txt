@@ -4,7 +4,7 @@ Tags: cognito, login, user management, mfa, sso
 Requires at least: 6.7
 Tested up to: 6.8
 Requires PHP: 8.1
-Stable tag: 1.0.0
+Stable tag: 1.0.1
 License: MIT
 License URI: https://mit-license.org/
 Text Domain: gatey
@@ -16,13 +16,23 @@ Gatey - Login & SSO with Amazon Cognito
 Gatey provides a seamless integration with Amazon Cognito for secure, scalable authentication in WordPress. This plugin supports both dynamic WordPress sites and statically generated WordPress frontends.
 
 Key features include:
-- Amazon Cognito user pool login and registration
-- SSO support with customizable pages
-- Gutenberg block and Elementor shortcode support
-- Multi-factor authentication (MFA)
-- Profile editing and password reset features
-- Secure API access with JWT or AWS IAM Signature authorization
-- Role-based access control
+  - Amazon Cognito user pool login and registration
+  - SSO support with customizable pages
+  - Gutenberg block and Elementor shortcode support
+  - Multi-factor authentication (MFA)
+  - Profile editing and password reset features
+  - Secure API access with JWT or AWS IAM Signature authorization
+  - Role-based access control
+
+You can find the plugin’s continuously expanding, detailed documentation at:
+
+[WP Suite - Gatey](https://wpsuite.io/gatey/docs/ "Gatey Docs")
+
+What’s on the site?
+  - Get Started guide — quick start, installation, first‑time setup.
+  - CSS/JS references — components, API, usage examples.
+  - Creating User Pools — step‑by‑step instructions with AWS CloudFormation / CDK scripts.
+  - Protecting static sites — full tutorial with point‑by‑point walkthroughs and AWS scripts.
 
 This plugin is not affiliated with or endorsed by Amazon Web Services or the WordPress Foundation. All trademarks are property of their respective owners.
 
@@ -151,11 +161,16 @@ We maintain a fork of the AWS Amplify Authenticator (with Edit Account, Setup TO
 
 == Changelog ==
 
-= 1.0.0 =
+= 1.0.1 =
+Authenticator block: added optional "Signing in", "Signing out" and "Redirecting" message fields, so you no longer need to listen for gatey‑authenticator events for basic feedback. Defaults are empty.
 
+= 1.0.0 =
 Initial release.
 
 == Upgrade Notice ==
+
+s= 1.0.1 =
+You can now customise the messages shown while users are signing in, signing out, or being redirected. Leave the new fields blank to keep the previous silent behaviour, or remove any custom JavaScript listeners you added for the corresponding events.
 
 = 1.0.0 =
 Initial stable release.
