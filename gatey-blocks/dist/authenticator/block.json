@@ -2,7 +2,7 @@
   "$schema": "https://schemas.wp.org/trunk/block.json",
   "apiVersion": 3,
   "name": "gatey/authenticator",
-  "version": "1.0.1",
+  "version": "1.0.3",
   "title": "Authenticator",
   "category": "gatey-category",
   "description": "Gatey Authenticator",
@@ -16,6 +16,12 @@
     "colorMode": {
       "type": "string"
     },
+    "showOpenButton": {
+      "type": "boolean"
+    },
+    "openButtonTitle": {
+      "type": "string"
+    },
     "signingInMessage": {
       "type": "string"
     },
@@ -27,7 +33,14 @@
     }
   },
   "supports": {
-    "inserter": true
+    "inserter": true,
+    "align": true,
+    "html": false,
+    "shadow": true,
+    "spacing": {
+      "margin": true,
+      "padding": true
+    }
   },
   "allowedBlocks": [
     "gatey/custom-block"

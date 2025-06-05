@@ -2,11 +2,14 @@
   "$schema": "https://schemas.wp.org/trunk/block.json",
   "apiVersion": 3,
   "name": "gatey/account-attribute",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "title": "Account Attribute",
   "category": "gatey-category",
   "description": "Account Attribute for Gatey Authenticator - display an attribute of the current user",
   "attributes": {
+    "component": {
+      "type": "string"
+    },
     "attribute": {
       "type": "string"
     },
@@ -17,5 +20,26 @@
   "editorScript": "file:./index.js",
   "editorStyle": "file:./index.css",
   "style": "file:./index.css",
-  "render": "file:./render.php"
+  "render": "file:./render.php",
+  "supports": {
+    "align": true,
+    "html": true,
+    "shadow": true,
+    "spacing": {
+      "margin": true,
+      "padding": true
+    },
+    "dimensions": {
+      "minHeight": true
+    },
+    "typography": {
+      "fontSize": true,
+      "lineHeight": true,
+      "textAlign": true
+    },
+    "color": {
+      "background": true,
+      "text": true
+    }
+  }
 }
