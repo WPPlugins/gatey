@@ -10,7 +10,7 @@ $attr = array_key_exists('attribute', $attributes) && strcmp($attributes['attrib
 		:
 		''
 	);
-$tag = array_key_exists('component', $attributes) ? $attributes['component'] : 'span';
+$tag = array_key_exists('component', $attributes) ? $attributes['component'] : 'div';
 
 echo sprintf('<%1$s gatey-account-attribute-%2$s %3$s></%1$s>', esc_html($tag), esc_html($attr), get_block_wrapper_attributes());
 ?>

@@ -6,7 +6,7 @@
  * Requires at least: 6.7
  * Tested up to:      6.8
  * Requires PHP:      8.1
- * Version:           1.0.4
+ * Version:           1.0.5
  * Author:            Smart Cloud Solutions Inc.
  * Author URI:        https://smart-cloud-solutions.com
  * License:           MIT
@@ -18,7 +18,7 @@
 
 namespace SmartCloud\WPSuite\Gatey;
 
-const VERSION = '1.0.4';
+const VERSION = '1.0.5';
 
 if (!defined('ABSPATH')) {
     exit;
@@ -126,8 +126,8 @@ final class Gatey_Plugin
     public function register_block_category(array $categories, \WP_Block_Editor_Context $context): array
     {
         $categories[] = array(
-            'slug' => 'smartcloud-wpsuite',
-            'title' => __('SmartCloud\WPSuite', 'gatey'),
+            'slug' => 'wpsuite-gatey',
+            'title' => __('WPSuite-Gatey', 'gatey'),
             'icon' => null,
         );
         return $categories;
