@@ -4,7 +4,7 @@ Tags: cognito, login, user management, mfa, sso
 Requires at least: 6.7
 Tested up to: 6.8
 Requires PHP: 8.1
-Stable tag: 1.1.0
+Stable tag: 1.1.1
 License: MIT
 License URI: https://mit-license.org/
 Text Domain: gatey
@@ -163,6 +163,9 @@ We maintain a fork of the AWS Amplify Authenticator (with Edit Account, Setup TO
 
 == Changelog ==
 
+= 1.1.1 =
+Added the JavaScript chunks that were accidentally left out of 1.1.0; all blocks and admin screens now load correctly.
+
 = 1.1.0 =
 New on-disk configuration system eliminates all front-end config downloads. Config + weekly licence file now live in the WordPress uploads folder (static exports still refresh the licence weekly). Because downloads are gone, **all plans are now flat-priced—there is no longer any “Additional Usage” charge**.
 The admin screen makes it clear whether the site is linked to a WPSuite workspace and whose workspace it is. 
@@ -188,6 +191,9 @@ Authenticator block: added optional “Signing in”, “Signing out” and “R
 Initial release.
 
 == Upgrade Notice ==
+
+= 1.1.1 =
+This update only restores missing JS assets. Install it to ensure every Gatey block and the admin UI work as expected.
 
 = 1.1.0 =
 After updating, config and licence files are stored locally, the admin panel shows clearer linkage details, and pricing is simpler: every plan is pay-once with no extra usage fees.
