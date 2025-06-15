@@ -4,7 +4,7 @@ Tags: cognito, login, user management, mfa, sso
 Requires at least: 6.7
 Tested up to: 6.8
 Requires PHP: 8.1
-Stable tag: 1.1.2
+Stable tag: 1.2.0
 License: MIT
 License URI: https://mit-license.org/
 Text Domain: gatey
@@ -163,6 +163,9 @@ We maintain a fork of the AWS Amplify Authenticator (with Edit Account, Setup TO
 
 == Changelog ==
 
+= 1.2.0 =
+The front-end Authenticator screens are now fully localised: choose from 22 languages and switch text direction (LTR / RTL) as needed.
+
 = 1.1.2 =
 Refined the Settings screen: subscription-management actions now appear only for users who have permission to manage the site’s active plan.
 
@@ -194,6 +197,9 @@ Authenticator block: added optional “Signing in”, “Signing out” and “R
 Initial release.
 
 == Upgrade Notice ==
+
+= 1.2.0 =
+After updating, open the Authenticator block or shortcode attributes to pick your preferred language and direction—no more English-only UI.
 
 = 1.1.2 =
 Update to hide subscription controls from non-authorised admins and keep the Settings menu clean.
