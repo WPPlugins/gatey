@@ -2,19 +2,16 @@
 if (!defined('ABSPATH')) {
 	exit; // Exit if accessed directly.
 }
-global $post;
-$bid = 'gatey-authenticator-' . wp_rand();
-$language = array_key_exists('language', $attributes) ? $attributes['language'] : 'en';
-$direction = array_key_exists('direction', $attributes) && $attributes['direction'] != 'dependent' ? $attributes['direction'] : ($language === 'ar' || $language === 'he' ? 'rtl' : 'ltr');
+$hash = substr(md5(serialize($attributes)), 0, 6);
+$bid = 'gatey_authenticator_' . $hash;
 ?>
-<div gatey-authenticator id="<?php echo esc_html($bid) ?>"
+<div gatey-authenticator id="<?php echo esc_html($bid) ?>" data-is-preview="gatey-is-preview"
 	data-screen="<?php echo esc_html(array_key_exists('screen', $attributes) ? $attributes['screen'] : 'signIn') ?>"
-	data-is-preview="gatey-is-preview"
 	data-variation="<?php echo esc_html(array_key_exists('variation', $attributes) ? $attributes['variation'] : 'default') ?>"
 	data-color-mode="<?php echo esc_html(array_key_exists('colorMode', $attributes) ? $attributes['colorMode'] : 'system') ?>"
-	data-language="<?php echo esc_html($language) ?>"
+	data-language="<?php echo esc_html(array_key_exists('language', $attributes) ? $attributes['language'] : 'en') ?>"
+	data-direction="<?php echo esc_html(array_key_exists('direction', $attributes) ? $attributes['direction'] : 'auto') ?>"
 	data-show-open-button="<?php echo esc_html(array_key_exists('showOpenButton', $attributes) ? ($attributes['showOpenButton'] ? 'true' : 'false') : '') ?>"
-	data-direction="<?php echo esc_html($direction) ?>"
 	data-open-button-title="<?php echo esc_html(array_key_exists('openButtonTitle', $attributes) ? $attributes['openButtonTitle'] : '') ?>"
 	data-signing-in-message="<?php echo esc_html(array_key_exists('signingInMessage', $attributes) ? $attributes['signingInMessage'] : '') ?>"
 	data-signing-out-message="<?php echo esc_html(array_key_exists('signingOutMessage', $attributes) ? $attributes['signingOutMessage'] : '') ?>"
@@ -24,7 +21,3 @@ $direction = array_key_exists('direction', $attributes) && $attributes['directio
 		<?php echo esc_html($content) ?>
 	</div>
 </div>
-<?php
-$inlineScript = 'jQuery(() => jQuery(document).trigger("gatey-block", "' . $bid . '"));';
-wp_add_inline_script('gatey-authenticator-view-script', $inlineScript, 'before');
-?>
