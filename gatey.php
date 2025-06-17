@@ -6,7 +6,7 @@
  * Requires at least: 6.7
  * Tested up to:      6.8
  * Requires PHP:      8.1
- * Version:           1.2.3
+ * Version:           1.2.4
  * Author:            Smart Cloud Solutions Inc.
  * Author URI:        https://smart-cloud-solutions.com
  * License:           MIT
@@ -18,7 +18,7 @@
 
 namespace SmartCloud\WPSuite\Gatey;
 
-const VERSION = '1.2.3';
+const VERSION = '1.2.4';
 
 if (!defined('ABSPATH')) {
     exit;
@@ -242,17 +242,17 @@ final class Gatey_Plugin
     {
         $a = shortcode_atts(
             array(
-                'id' => false,
-                'screen' => false,
-                'variation' => false,
-                'colormode' => false,
-                'language' => false,
-                'direction' => false,
-                'showopen' => false,
-                'open' => false,
-                'signingin' => false,
-                'signingout' => false,
-                'redirecting' => false,
+                'id' => null,
+                'screen' => null,
+                'variation' => null,
+                'colormode' => null,
+                'language' => null,
+                'direction' => null,
+                'showopen' => null,
+                'open' => null,
+                'signingin' => null,
+                'signingout' => null,
+                'redirecting' => null,
             ),
             $atts
         );
@@ -283,18 +283,19 @@ final class Gatey_Plugin
         foreach ($blocks as $block) {
 
             if ('gatey/authenticator' === $block['blockName']) {
+                // parsing the block attributes
                 $attrs = array(
                     'id' => $id,
-                    'screen' => $a['screen'],
-                    'variation' => $a['variation'],
-                    'colorMode' => $a['colormode'],
-                    'language' => $a['language'],
-                    'direction' => $a['direction'],
-                    'showOpenButton' => $a['showopen'],
-                    'openButtonTitle' => $a['open'],
-                    'signingInMessage' => $a['signingin'],
-                    'signingOutMessage' => $a['signingout'],
-                    'redirectingMessage' => $a['redirecting'],
+                    'screen' => $a['screen'] ?? $block['attrs']['screen'] ?? 'signIn',
+                    'variation' => $a['variation'] ?? $block['attrs']['variation'] ?? 'default',
+                    'colorMode' => $a['colormode'] ?? $block['attrs']['colorMode'] ?? 'system',
+                    'language' => $a['language'] ?? $block['attrs']['language'] ?? 'en',
+                    'direction' => $a['direction'] ?? $block['attrs']['direction'] ?? 'auto',
+                    'showOpenButton' => $a['showopen'] != false ? $a['showopen'] : ($block['attrs']['showOpenButton'] ?? false),
+                    'openButtonTitle' => $a['open'] ?? $block['attrs']['openButtonTitle'] ?? '',
+                    'signingInMessage' => $a['signingin'] ?? $block['attrs']['signingInMessage'] ?? '',
+                    'signingOutMessage' => $a['signingout'] ?? $block['attrs']['signingOutMessage'] ?? '',
+                    'redirectingMessage' => $a['redirecting'] ?? $block['attrs']['redirectingMessage'] ?? '',
                 );
                 $newBlock = [
                     'blockName' => 'gatey/authenticator',
@@ -318,8 +319,8 @@ final class Gatey_Plugin
     {
         $a = shortcode_atts(
             array(
-                'attribute' => false,
-                'custom' => false,
+                'attribute' => null,
+                'custom' => null,
             ),
             $atts
         );
