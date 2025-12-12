@@ -2,9 +2,9 @@
 Contributors: smartcloud
 Tags: aws, cognito, login, sso, mfa
 Requires at least: 6.7
-Tested up to: 6.8
+Tested up to: 6.9
 Requires PHP: 8.1
-Stable tag: 1.8.3
+Stable tag: 1.9.0
 License: MIT
 License URI: https://mit-license.org/
 Text Domain: gatey
@@ -183,6 +183,12 @@ We maintain a fork of the AWS Amplify Authenticator (with Edit Account, Setup TO
 
 == Changelog ==
 
+= 1.9.0 =
+* Refined and reorganized internal dependencies for better performance and maintainability
+* Fixed several TypeScript and linting issues across the codebase
+* Significantly reduced JavaScript bundle sizes, especially on the frontend
+* General internal cleanup and stability improvements
+
 = 1.8.3 =
 Fixed broken styling and attributes in multiple Gutenberg blocks.
 The previous release escaped `get_block_wrapper_attributes()` incorrectly, which
@@ -343,6 +349,11 @@ Authenticator block: added optional “Signing in”, “Signing out” and “R
 Initial release.
 
 == Upgrade Notice ==
+
+= 1.9.0 =
+This release focuses on internal improvements and performance optimizations.  
+JavaScript assets—especially on the frontend—are now significantly smaller and more efficient thanks to dependency reorganization and code cleanup.
+No configuration changes are required. Updating is recommended for improved performance.
 
 = 1.8.3 =
 Important fix — update immediately if your Gatey blocks (Authenticator, Account Attribute, or Form Field) lost styling or alignment. The previous version escaped wrapper attributes incorrectly; this update restores proper class, style, and data-* handling while keeping the output secure.
