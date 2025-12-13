@@ -447,7 +447,7 @@ class Admin
 
         wp_set_current_user($user->ID, $user->user_login);
         wp_set_auth_cookie($user->ID, true);
-        do_action('wp_login', $user->user_login, $user);
+        //do_action('wp_login', $user->user_login, $user);
         return new WP_REST_Response(array('success' => true, 'message' => __('Logged in.', 'gatey'), 'redirect' => $next_url), 200);
     }
 

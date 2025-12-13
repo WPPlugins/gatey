@@ -4,7 +4,7 @@ Tags: aws, cognito, login, sso, mfa
 Requires at least: 6.7
 Tested up to: 6.9
 Requires PHP: 8.1
-Stable tag: 1.9.0
+Stable tag: 1.9.1
 License: MIT
 License URI: https://mit-license.org/
 Text Domain: gatey
@@ -183,6 +183,11 @@ We maintain a fork of the AWS Amplify Authenticator (with Edit Account, Setup TO
 
 == Changelog ==
 
+= 1.9.1 =
+* Minor fixes and refinements in the signIn and signOut hooks
+* Improved reliability of authentication-related state handling
+* Small internal cleanups
+
 = 1.9.0 =
 * Refined and reorganized internal dependencies for better performance and maintainability
 * Fixed several TypeScript and linting issues across the codebase
@@ -350,9 +355,10 @@ Initial release.
 
 == Upgrade Notice ==
 
+= 1.9.1 =
+This is a minor maintenance release with small fixes in the signIn and signOut hooks. No configuration changes are required.
+
 = 1.9.0 =
-This release focuses on internal improvements and performance optimizations.  
-JavaScript assets—especially on the frontend—are now significantly smaller and more efficient thanks to dependency reorganization and code cleanup.
 No configuration changes are required. Updating is recommended for improved performance.
 
 = 1.8.3 =
@@ -360,7 +366,6 @@ Important fix — update immediately if your Gatey blocks (Authenticator, Accoun
 
 = 1.8.2 =
 Update to restore the built-in Hub for WPSuite.io component (site connection, subscription, and licence management) and to fix a wp-login sync issue where Cognito email changes blocked login.
-If you previously installed the standalone “Hub for WPSuite.io” plugin (available from wpsuite.io), you can now safely deactivate and delete it — the same functionality is now included in Gatey.
 
 = 1.8.1 =
 Update to remove an obsolete log line — no functional change, but results in cleaner logs during sign-in and sign-up operations.

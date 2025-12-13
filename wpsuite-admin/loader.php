@@ -63,7 +63,6 @@ final class Loader
                 $GLOBALS['wpsuite_fallback_parent_added'] = true;
                 $result = true;
 
-                define('WPSUITE_TEXT_DOMAIN', $this->text_domain);
                 define('WPSUITE_VERSION', HUB_VERSION);
                 define('WPSUITE_PATH', plugin_dir_path(__FILE__));
                 define('WPSUITE_URL', plugin_dir_url(__FILE__));
