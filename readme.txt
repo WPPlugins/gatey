@@ -4,7 +4,7 @@ Tags: aws, cognito, login, sso, mfa
 Requires at least: 6.7
 Tested up to: 6.9
 Requires PHP: 8.1
-Stable tag: 1.9.1
+Stable tag: 1.9.2
 License: MIT
 License URI: https://mit-license.org/
 Text Domain: gatey
@@ -183,6 +183,10 @@ We maintain a fork of the AWS Amplify Authenticator (with Edit Account, Setup TO
 
 == Changelog ==
 
+= 1.9.2 =
+* Pro features are now enabled again in the admin interface once a site is registered and connected to wpsuite.io
+* Frontend behavior remains unchanged: Pro features are applied only with an active subscription or trial
+
 = 1.9.1 =
 * Minor fixes and refinements in the signIn and signOut hooks
 * Improved reliability of authentication-related state handling
@@ -354,6 +358,10 @@ Authenticator block: added optional “Signing in”, “Signing out” and “R
 Initial release.
 
 == Upgrade Notice ==
+
+= 1.9.2 =
+This update restores access to Pro features in the admin interface for sites that are registered and connected to wpsuite.io.
+Pro features will continue to take effect on the frontend only with an active subscription or trial.
 
 = 1.9.1 =
 This is a minor maintenance release with small fixes in the signIn and signOut hooks. No configuration changes are required.

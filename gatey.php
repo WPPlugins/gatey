@@ -6,7 +6,7 @@
  * Requires at least: 6.7
  * Tested up to:      6.9
  * Requires PHP:      8.1
- * Version:           1.9.1
+ * Version:           1.9.2
  * Author:            Smart Cloud Solutions Inc.
  * Author URI:        https://smart-cloud-solutions.com
  * License:           MIT
@@ -18,7 +18,7 @@
 
 namespace SmartCloud\WPSuite\Gatey;
 
-const VERSION = '1.9.1';
+const VERSION = '1.9.2';
 
 if (!defined('ABSPATH')) {
     exit;
@@ -200,7 +200,6 @@ final class Gatey
             'cognito' => array(),
             'settings' => $settings,
             'restUrl' => rest_url(GATEY_SLUG . '/v1'),
-            'uploadUrl' => trailingslashit($upload_info['baseurl']) . GATEY_SLUG . '/',
             'nonce' => wp_create_nonce('wp_rest'),
         );
         $js = 'const Gatey = ' . wp_json_encode($data) . ';';
