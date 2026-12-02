@@ -6,7 +6,9 @@ if (!defined('ABSPATH')) {
     exit; // Exit if accessed directly.
 }
 
-const GATEY_HUB_VERSION = '2.0.0';
+use SmartCloud\WPSuite\Gatey\Logger;
+
+const SMARTCLOUD_WPSUITE_GATEY_HUB_VERSION = '2.7.16';
 
 final class GateyHubLoader
 {
@@ -31,6 +33,13 @@ final class GateyHubLoader
      */
     public static function instance($plugin, $text_domain): GateyHubLoader
     {
+        if (self::$instance === null) {
+            Logger::info('Initializing Gatey Hub Loader singleton', [
+                'plugin' => $plugin,
+                'version' => SMARTCLOUD_WPSUITE_GATEY_HUB_VERSION
+            ]);
+        }
+
         return self::$instance ?? (self::$instance = new self($plugin, $text_domain));
     }
 
@@ -40,8 +49,14 @@ final class GateyHubLoader
     public function init(): void
     {
         if (!isset($this->admin)) {
+            Logger::debug('Hub init skipped - admin not initialized', [
+                'plugin' => $this->plugin
+            ]);
             return;
         }
+
+        Logger::info('Hub initializing', ['plugin' => $this->plugin]);
+
         // Hooks.
         add_action('admin_menu', array($this, 'createAdminMenu'), 10);
 
@@ -51,40 +66,52 @@ final class GateyHubLoader
     public function createAdminMenu(): void
     {
         if (!isset($this->admin)) {
+            Logger::debug('Hub menu creation skipped - admin not initialized', [
+                'plugin' => $this->plugin
+            ]);
             return;
         }
+
+        Logger::debug('Creating Hub admin menu', ['plugin' => $this->plugin]);
         $icon_url = $this->admin->getIconUrl();
         add_menu_page(
-            __('WPSuite.io', 'gatey'),
-            __('WPSuite.io', 'gatey'),
+            __('SmartCloud', 'gatey'),
+            __('SmartCloud', 'gatey'),
             'manage_options',
-            WPSUITE_SLUG,
+            SMARTCLOUD_WPSUITE_CANONICAL_SLUG,
             null,
             $icon_url,
             58,
         );
 
         $connect_suffix = add_submenu_page(
-            WPSUITE_SLUG,
-            __('Connect your Site', 'gatey'),
+            SMARTCLOUD_WPSUITE_CANONICAL_SLUG,
+            __('Connect your Site to WP Suite', 'gatey'),
             __('Connect your Site', 'gatey'),
             'manage_options',
-            WPSUITE_SLUG,
+            SMARTCLOUD_WPSUITE_CANONICAL_SLUG,
             array($this->admin, 'renderAdminPage'),
         );
 
-        /*
-        $diagnostics_suffix = add_submenu_page(
-            WPSUITE_SLUG,
-            __('Diagnostics', 'gatey'),
-            __('Diagnostics', 'gatey'),
+        $settings_suffix = add_submenu_page(
+            SMARTCLOUD_WPSUITE_CANONICAL_SLUG,
+            __('WPSuite General Settings', 'gatey'),
+            __('Global Settings', 'gatey'),
             'manage_options',
-            WPSUITE_SLUG . '-diagnostics',
+            SMARTCLOUD_WPSUITE_CANONICAL_SLUG . '-settings',
             array($this->admin, 'renderAdminPage'),
         );
-        */
 
-        $this->admin->enqueueAdminScripts($connect_suffix /*, $diagnostics_suffix */);
+        add_submenu_page(
+            null,
+            __('WP Suite', 'gatey'),
+            __('WP Suite', 'gatey'),
+            'manage_options',
+            SMARTCLOUD_WPSUITE_LEGACY_SLUG,
+            array($this->admin, 'renderLegacyAdminPage'),
+        );
+
+        $this->admin->enqueueAdminScripts($connect_suffix, $settings_suffix);
     }
 
     /**
@@ -100,60 +127,193 @@ final class GateyHubLoader
 
     private function includes()
     {
+        Logger::debug('Hub includes() started', [
+            'plugin' => $this->plugin,
+            'version' => SMARTCLOUD_WPSUITE_GATEY_HUB_VERSION
+        ]);
+
         if (!function_exists('is_plugin_active')) {
             require_once ABSPATH . 'wp-admin/includes/plugin.php';
         }
 
-        if (!empty($GLOBALS['wpsuitehub_menu_parent']) || is_plugin_active('hub-for-wpsuiteio/hub-for-wpsuiteio.php')) {
-            return false;
+        $runtime_already_loaded = !empty($GLOBALS['smartcloud_wpsuite_menu_parent']);
+        if ($runtime_already_loaded) {
+            Logger::debug('Hub runtime already loaded; ownership migration will still run', [
+                'plugin' => $this->plugin,
+                'existing_parent' => $GLOBALS['smartcloud_wpsuite_menu_parent']
+            ]);
         }
 
         // If Hub is not present, try to create a single common top-level menu
         // Mutex: first writer wins on the option
-        if (!defined('WPSUITE_SLUG')) {
-            define('WPSUITE_SLUG', 'hub-for-wpsuiteio');
+        if (!defined('SMARTCLOUD_WPSUITE_CANONICAL_SLUG')) {
+            define('SMARTCLOUD_WPSUITE_CANONICAL_SLUG', 'smartcloud-wpsuite');
         }
-        $fallback_parent = WPSUITE_SLUG; // common top-level slug
-        $owner_option = WPSUITE_SLUG . '/top-menu-owner';
+        if (!defined('SMARTCLOUD_WPSUITE_LEGACY_SLUG')) {
+            define('SMARTCLOUD_WPSUITE_LEGACY_SLUG', 'hub-for-wpsuiteio');
+        }
+        if (!defined('SMARTCLOUD_WPSUITE_SLUG')) {
+            define('SMARTCLOUD_WPSUITE_SLUG', SMARTCLOUD_WPSUITE_CANONICAL_SLUG);
+        }
+        if (!defined('SMARTCLOUD_WPSUITE_RUNTIME_DIRECTORY')) {
+            define('SMARTCLOUD_WPSUITE_RUNTIME_DIRECTORY', 'smartcloud-wpsuite');
+        }
+        $fallback_parent = SMARTCLOUD_WPSUITE_CANONICAL_SLUG;
+        $owner_option = SMARTCLOUD_WPSUITE_CANONICAL_SLUG . '/top-menu-owner';
+        $legacy_owner_option = SMARTCLOUD_WPSUITE_LEGACY_SLUG . '/top-menu-owner';
+        $site_id = get_current_blog_id();
 
-        $owner = get_option($owner_option); // may be string or false/null
-        $owner_version = get_option($owner_option . '/version') ?? "1.0.0";
+        $get_blog_option = static function (string $name, $default = '') use ($site_id) {
+            if (is_multisite()) {
+                return get_blog_option($site_id, $name, $default);
+            }
+            return get_option($name, $default);
+        };
+        $update_blog_option = static function (string $name, $value, bool $autoload = false) use ($site_id) {
+            if (is_multisite()) {
+                return update_blog_option($site_id, $name, $value);
+            }
+            return update_option($name, $value, $autoload);
+        };
+
+        $owner = $get_blog_option($owner_option, '');
+        $owner_version = $get_blog_option($owner_option . '/version', '1.0.0');
+        if (empty($owner)) {
+            $legacy_owner = $get_blog_option($legacy_owner_option, '');
+            if (!empty($legacy_owner)) {
+                $owner = $legacy_owner;
+                $owner_version = $get_blog_option($legacy_owner_option . '/version', '1.0.0');
+                $update_blog_option($owner_option, $owner, false);
+                $update_blog_option($owner_option . '/version', $owner_version, false);
+            }
+        }
+        $set_owner = static function (string $plugin, string $version) use ($owner_option, $legacy_owner_option, $update_blog_option): void {
+            $update_blog_option($owner_option, $plugin, false);
+            $update_blog_option($owner_option . '/version', $version, false);
+            $update_blog_option($legacy_owner_option, $plugin, false);
+            $update_blog_option($legacy_owner_option . '/version', $version, false);
+        };
         $owner_missing = empty($owner);
         $owner_is_me = ($owner === $this->plugin);
-        $owner_inactive = ($owner && !is_plugin_active($owner));
-        $owner_version_is_smaller = version_compare($owner_version, GATEY_HUB_VERSION) === -1;
-        $owner_version_equals = version_compare($owner_version, GATEY_HUB_VERSION) === 0;
+
+        Logger::debug('Hub ownership check', [
+            'current_plugin' => $this->plugin,
+            'current_owner' => $owner ?: 'none',
+            'owner_version' => $owner_version,
+            'this_version' => SMARTCLOUD_WPSUITE_GATEY_HUB_VERSION,
+            'owner_missing' => $owner_missing,
+            'owner_is_me' => $owner_is_me
+        ]);
+
+        $plugin_dir = plugin_dir_path(__DIR__);
+        $owner_plugin = ltrim(str_replace('\\/', '/', wp_unslash((string) $owner)), '/\\');
+        $owner_plugin_path = wp_normalize_path(untrailingslashit($plugin_dir) . '/' . $owner_plugin);
+        $active_valid_plugins = wp_get_active_and_valid_plugins();
+        if (is_multisite()) {
+            $active_valid_plugins = array_merge($active_valid_plugins, wp_get_active_network_plugins());
+        }
+        $active_valid_plugins = array_map('wp_normalize_path', $active_valid_plugins);
+
+        $owner_is_active = !empty($owner_plugin) && is_plugin_active($owner_plugin);
+        $owner_exists = !empty($owner_plugin) && file_exists($owner_plugin_path);
+        $owner_is_valid = in_array($owner_plugin_path, $active_valid_plugins, true);
+        $owner_inactive = !$owner_is_active || !$owner_is_valid || !$owner_exists;
+
+        if ($owner && $owner_inactive) {
+            Logger::warning('Current hub owner is inactive', [
+                'owner' => $owner,
+                'is_active' => $owner_is_active,
+                'exists' => $owner_exists,
+                'is_valid' => $owner_is_valid
+            ]);
+        }
+
+        $owner_version_is_smaller = version_compare($owner_version, SMARTCLOUD_WPSUITE_GATEY_HUB_VERSION) === -1;
+        $owner_version_equals = version_compare($owner_version, SMARTCLOUD_WPSUITE_GATEY_HUB_VERSION) === 0;
+
+        if ($runtime_already_loaded) {
+            if ($owner_missing || $owner_inactive || $owner_version_is_smaller) {
+                $set_owner($this->plugin, SMARTCLOUD_WPSUITE_GATEY_HUB_VERSION);
+            }
+            return false;
+        }
 
         // If there is no owner yet, try to claim it
         if ($owner_missing || $owner_is_me || $owner_inactive || $owner_version_is_smaller) {
+            Logger::debug('Hub ownership claim attempt', [
+                'plugin' => $this->plugin,
+                'reason' => $owner_missing ? 'owner_missing' :
+                    ($owner_is_me ? 'owner_is_me' :
+                        ($owner_inactive ? 'owner_inactive' :
+                            ($owner_version_is_smaller ? 'version_upgrade' : 'unknown'))),
+                'current_owner' => $owner ?: 'none',
+                'current_version' => $owner_version,
+                'new_version' => SMARTCLOUD_WPSUITE_GATEY_HUB_VERSION
+            ]);
+
             $result = false;
             // add_option atomic: only one can win in case of multiple concurrent requests
-            if (empty($GLOBALS['wpsuite_fallback_parent_added'])) {
-                $GLOBALS['wpsuite_fallback_parent_added'] = true;
+            if (empty($GLOBALS['smartcloud_wpsuite_fallback_parent_added'])) {
+                $GLOBALS['smartcloud_wpsuite_fallback_parent_added'] = true;
                 $result = true;
 
-                define('WPSUITE_VERSION', GATEY_HUB_VERSION);
-                define('WPSUITE_PATH', plugin_dir_path(__FILE__) . 'wpsuite-admin/');
-                define('WPSUITE_URL', plugin_dir_url(__FILE__) . 'wpsuite-admin/');
-                define('WPSUITE_READY_HOOK', WPSUITE_SLUG . '/ready');
+                Logger::info('Hub ownership claimed successfully', [
+                    'plugin' => $this->plugin,
+                    'version' => SMARTCLOUD_WPSUITE_GATEY_HUB_VERSION,
+                    'previous_owner' => $owner ?: 'none'
+                ]);
 
-                if (file_exists(WPSUITE_PATH . 'index.php')) {
-                    require_once WPSUITE_PATH . 'index.php';
+                if (!defined('SMARTCLOUD_WPSUITE_VERSION')) {
+                    define('SMARTCLOUD_WPSUITE_VERSION', SMARTCLOUD_WPSUITE_GATEY_HUB_VERSION);
+                }
+                if (!defined('SMARTCLOUD_WPSUITE_PATH')) {
+                    define('SMARTCLOUD_WPSUITE_PATH', plugin_dir_path(__FILE__) . SMARTCLOUD_WPSUITE_RUNTIME_DIRECTORY . '/');
+                }
+                if (!defined('SMARTCLOUD_WPSUITE_URL')) {
+                    define('SMARTCLOUD_WPSUITE_URL', plugin_dir_url(__FILE__) . SMARTCLOUD_WPSUITE_RUNTIME_DIRECTORY . '/');
+                }
+                if (!defined('SMARTCLOUD_WPSUITE_READY_HOOK')) {
+                    define('SMARTCLOUD_WPSUITE_READY_HOOK', SMARTCLOUD_WPSUITE_CANONICAL_SLUG . '/ready');
+                }
+
+                if (file_exists(SMARTCLOUD_WPSUITE_PATH . 'index.php')) {
+                    require_once SMARTCLOUD_WPSUITE_PATH . 'index.php';
                 }
                 if (class_exists('\SmartCloud\WPSuite\Hub\HubAdmin')) {
                     $this->admin = new HubAdmin();
                 }
                 if (!$owner_is_me || !$owner_version_equals) {
-                    update_option($owner_option, $this->plugin, false);
-                    update_option($owner_option . '/version', GATEY_HUB_VERSION, false);
+                    $set_owner($this->plugin, SMARTCLOUD_WPSUITE_GATEY_HUB_VERSION);
+
+                    Logger::info('Hub ownership registered in database', [
+                        'plugin' => $this->plugin,
+                        'version' => SMARTCLOUD_WPSUITE_GATEY_HUB_VERSION
+                    ]);
                 }
+            } else {
+                Logger::debug('Hub ownership race lost - another plugin already claimed', [
+                    'plugin' => $this->plugin,
+                    'winner' => $get_blog_option($owner_option, 'unknown')
+                ]);
             }
             if (!$owner_is_me && $owner_version_is_smaller) {
-                update_option($owner_option, $this->plugin, false);
-                update_option($owner_option . '/version', GATEY_HUB_VERSION, false);
+                $set_owner($this->plugin, SMARTCLOUD_WPSUITE_GATEY_HUB_VERSION);
+
+                Logger::info('Hub ownership updated due to version upgrade', [
+                    'plugin' => $this->plugin,
+                    'from_version' => $owner_version,
+                    'to_version' => SMARTCLOUD_WPSUITE_GATEY_HUB_VERSION,
+                    'previous_owner' => $owner
+                ]);
             }
             return $result;
         }
+
+        Logger::debug('Hub ownership check - no claim needed', [
+            'plugin' => $this->plugin,
+            'owner' => $owner,
+            'owner_version' => $owner_version
+        ]);
 
         return false;
     }

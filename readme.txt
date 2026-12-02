@@ -1,10 +1,10 @@
 === Gatey - Login & SSO with Amazon Cognito ===
 Contributors: smartcloud
 Tags: aws, cognito, login, sso, mfa
-Requires at least: 6.7
-Tested up to: 6.9
+Requires at least: 6.9
+Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 2.0.0
+Stable tag: 2.6.19
 License: MIT
 License URI: https://mit-license.org/
 Text Domain: gatey
@@ -15,11 +15,13 @@ Drag-and-drop Amazon Cognito integration: 22-language screens, Single Sign-on, M
 
 Gatey provides a seamless integration with Amazon Cognito for secure, scalable authentication in WordPress. This plugin supports both dynamic WordPress sites and statically generated WordPress frontends.
 
+Gatey is part of the WP Suite product family by Smart Cloud Solutions, Inc. WP Suite keeps WordPress as the CMS and editing layer, while optional connected features can extend selected workflows into modular AWS-backed services for identity, AI, APIs, workflows, protected routes, and static delivery. The free Gatey features described here do not require a WP Suite account or subscription; AWS services are used only where you configure them directly, such as your own Amazon Cognito user pool, or where you enable optional connected features.
+
 https://www.youtube.com/watch?v=xFjEg-LbgHA
 
 Key features include:
   - Amazon Cognito user pool **login** and **registration**
-  - Fully translatable Authenticator screens — **22 built-in languages** plus a custom-JSON option for overriding any string or **adding new languages**
+  - Fully localized front-end Authenticator screens in **22 built-in languages**, plus the shared WP Suite localization catalog, with JSON import/export for overriding matching text or adding languages site-wide
   - Single Sign-On (**SSO**) integration with Social login, SAML, and OIDC providers
   - **Gutenberg block**, Elementor **widget**, and **shortcode** support
   - Multi-factor authentication (**MFA**)
@@ -51,7 +53,7 @@ Upload the plugin files to the /wp-content/plugins/gatey directory, or install v
 
 Activate the plugin through the “Plugins” screen in WordPress.
 
-Navigate to WP Admin > Gatey > Settings to configure your AWS Cognito user pool and integration settings.
+Navigate to WP Admin > SmartCloud > Settings to configure your AWS Cognito user pool and integration settings.
 
 == Machine-readable resources ==
 
@@ -78,6 +80,9 @@ Only the basics. You’ll create a Cognito User Pool and App Client in the AWS c
 = How long does setup take? =
 Usually less than **five minutes**: install, drop the block, paste your User Pool ID, App Client ID, and region.
 
+= How do I embed a saved Authenticator pattern with a shortcode? =
+Use `[gatey id="123"]`, where `123` is the reusable block / pattern ID that contains a Gatey Authenticator block.
+
 = Can I show or hide content based on the logged‑in user? =
 **Yes.** You can use shortcodes or CSS variables like --gatey-account-group-admin or --gatey-account-attribute-email to control visibility.
 
@@ -100,21 +105,10 @@ If you run a static export, you’ll still need that weekly refresh (a short tut
 
 == Screenshots ==
 
-Drag‑and‑drop Sign‑in block in the Gutenberg editor
-
-Drag-and-drop **Sign-in** block in the Gutenberg editor (Arabic, RTL view)
-
-Account attribute shown for a logged‑in user
-
-User profile form with attribute editing
-
-Custom Sign‑up screen overridden with Custom Blocks and Form Fields
-
-Custom Sign‑up form rendered on a live page
-
-Custom Setup TOTP device form rendered on a live page
-
-Admin settings page showing the Gatey configuration wizard
+1. A frontend Authenticator for signing in to the configured user pool.
+2. General settings for sign-in methods and authentication preferences.
+3. User pool configuration with deployment identifiers hidden.
+4. Optional WordPress login integration and protected-backend sign-in guidance.
 
 == External Services ==
 
@@ -149,6 +143,27 @@ This plugin integrates with the following third-party services:
      - Google Terms of Service: https://policies.google.com/terms  
      - Google Privacy Policy: https://policies.google.com/privacy
 
+3. **WP Suite platform connection (optional; site/workspace linking & shared features)**
+   - **When it applies:**
+     When you use **WP Admin → SmartCloud → Connect your Site to WP Suite** to link this WordPress site to a WP Suite workspace, or to switch/disconnect later.
+   - **What it’s used for:**
+     Storing and retrieving Pro feature configuration (e.g., API/chatbot/feature settings) and enabling an admin-side preview experience so you can try Pro features in WP Admin before enabling them on the live site.
+   - **What data may be sent:**
+     Minimal account/session data required for authentication, and minimal site/workspace linking data required to associate a WordPress site with a workspace (e.g., site/workspace identifiers and the site’s URL/domain).
+   - **Where it goes / how it’s called:**
+     Secure HTTPS requests from the browser to WPSuite.io services (e.g. **wpsuite.io** and **api.wpsuite.io**).
+   - **Links:**
+     - WPSuite.io Privacy Policy: https://wpsuite.io/privacy-policy
+     - WPSuite.io Terms of Use: https://wpsuite.io/terms-of-use
+
+4. **Stripe (optional; subscription/purchase flow)**
+   - **When it applies:** Only when the user opens the optional WP Suite subscription / purchase flow in the shared admin component.
+   - **What it’s used for:** Displaying hosted pricing/subscription UI for optional paid features.
+   - **What data may be sent:** Browser/session data required by Stripe to render the hosted purchase UI and process the purchase flow.
+   - **Links:**
+     - Terms: https://stripe.com/legal/consumer
+     - Privacy: https://stripe.com/privacy
+
 == Client-Side Libraries ==
 
 1. **AWS Amplify Authenticator**  
@@ -174,14 +189,340 @@ All references to “Amazon Cognito” are made purely to describe this plugin�
 **Public (free) source code:**  
 All of the code that ships in this public ZIP (the “free” version) is published here: https://github.com/smartcloudsol/gatey
 
-**WPSuite Admin source code:**  
-The `wpsuite-admin/` directory contains modules originating from the Hub for WPSuite.io project: https://github.com/smartcloudsol/hub-for-wpsuiteio  
-This shared component handles WPSuite workspace linking, licence validation, and subscription management, and will be included in all upcoming WPSuite plugins.
+**Shared WP Suite admin and localization:**
+The bundled WP Suite Hub admin originates from the `wpsuite-admin/` module in https://github.com/smartcloudsol/smartcloud-wpsuite and is packaged under `smartcloud-wpsuite/`. It owns the site-wide custom translation catalog used by Gatey, AI-Kit, and Flow, alongside shared workspace linking, licence validation, and subscription management.
 
 **Premium-only features:**
 We maintain a fork of the AWS Amplify Authenticator (with Edit Account, Setup TOTP, etc.) and any additional paid-only screens and services in a private repository. Those files are not part of this public source.
 
 == Changelog ==
+
+= 2.6.19 =
+* Verify Gutenberg block editing and frontend rendering on WordPress 7.2 RC4.
+
+= 2.6.18 =
+* Expose authorized Gatey settings and include the MCP tool guide.
+
+= 2.6.17 =
+* Review and adopt Cognito settings recommended by a linked cloud deployment.
+* Highlight pending deployment recommendations in the WP Suite overview and Tools menu.
+
+= 2.6.16 =
+* Update the shared WP Suite Hub with WordPress asset enqueueing and translatable validation messages.
+
+= 2.6.15 =
+* Restore the sign-in form and account actions when the browser has cached an older authentication module.
+
+= 2.6.14 =
+* Show an accessible loading indicator during sign-in, sign-out and redirects.
+* Fix passkey MFA status and renew Site Guardian cookies after Cognito refreshes the access token.
+
+= 2.6.13 =
+* Show passkey sign-in progress immediately and prevent duplicate submissions.
+
+= 2.6.12 =
+
+* Load the smaller authentication SDK on regular pages and the full sign-in interface when needed.
+* Renew Site Guardian signed cookies before returning to a protected page. Update the shared WP Suite Hub.
+
+= 2.6.10 =
+* Fix passkey MFA activation and status reporting. Keep existing preferences.
+
+= 2.6.9 =
+* Add passkey MFA opt-in for compatible pools with a passkey and another MFA method.
+
+= 2.6.8 =
+* Fix MFA code confirmation and update the Hub authentication bundle.
+* Improve Hub ownership across WP Suite plugins.
+
+= 2.6.7 =
+* Support explicitly mapped WordPress editor permissions in Composer when WordPress login integration is enabled.
+* Preserve assigned-draft ownership, OAuth restrictions and human publication approval.
+
+= 2.6.6 =
+* Load authenticator and account block renderers when used while preserving the global frontend API.
+* Improve WordPress compatibility and shared administration dependencies.
+* Bundle the coordinated WP Suite Hub 2.7.6 update.
+
+= 2.6.5 =
+* Improve update tracking for shared licence, configuration and translation assets.
+
+= 2.6.4 =
+* Fix sign-in initialization when a cached account no longer has an active authentication session.
+* Clear outdated account display information without running sign-out actions during anonymous startup.
+* Refresh compatible authentication UI and PHP token-validation dependencies.
+* Update the shared WP Suite Hub and its UI dependencies.
+
+= 2.6.3 =
+* Improve account connection reliability and recovery in WP Suite Hub.
+* Improve the reliability of Gatey account settings.
+
+= 2.6.2 =
+* Improve reliability and compatibility with WP Suite Hub 2.7.2.
+
+= 2.6.1 =
+* Improve the shared WordPress admin backend selectors and clarify production and development connection setup.
+* Bundle WP Suite Hub 2.7.1 with separate profile drafts, connection-field guidance and existing stale-tab safeguards.
+
+
+= 2.6.0 =
+* Keep authentication storage and local Gatey settings separate when a supported shared-CMS backend profile is active.
+* Validate the selected platform identity before authentication and reject stale settings writes after profile changes.
+* Prevent development-backend login and logout from changing shared WordPress users, roles or sessions.
+* Support explicit workspace API connections alongside legacy connections; update Gatey Core to 2.4.0 and shared Hub to 2.7.0.
+
+= 2.5.1 =
+* Static export: Declare Authenticator and shared theme styles safely before runtime initialization without applying them outside shadow roots.
+* Verification: Cover bounded public Cognito signing-key retrieval, caching, rotation refresh and invalid responses.
+* Compatibility: Bundle shared Hub 2.6.1 with improved translation-domain scoping and translator guidance.
+
+= 2.5.0 =
+* Fold connected service information into the Status card instead of a separate Pro-information box.
+* Fix duplicate admin checkbox marks and detect the user pool region automatically and add optional Identity Pool setup with clear guidance for protected backend sign-in.
+* Improve shared navigation alignment, connection details, inline help and setup field guidance.
+* Keep Login & Access setup, status and detailed settings together, with replayable setup using saved values.
+* Add contextual sign-in and account-block usage guidance, Patterns links and integrated help.
+* Add shared product navigation and separate Platform Settings with reCAPTCHA, Styling and Translations tabs.
+* Preserve existing admin links, permissions and compatibility with older plugin menus.
+
+= 2.4.21 =
+* Styling: Load the shared WP Suite Theme CSS and any additional stylesheet URLs configured in WP Suite General Settings, in order, inside the Authenticator shadow root.
+* Dependencies: Bundle WP Suite Hub 2.5.17 and refresh the shared core packages.
+
+= 2.4.20 =
+* Dependencies: Bundle WP Suite Hub 2.5.16 so Static Publisher is notified when the shared translation catalog changes.
+
+= 2.4.19 =
+* Localization: Added Gatey-owned formal Spanish Authenticator corrections and fixed the Hungarian “Lost your code?” prompt while keeping site-authored translation-catalog overrides authoritative.
+
+= 2.4.18 =
+* Dependencies: Bundled WP Suite Hub 2.5.15 with the Amplify preview.3 runtime that supplies the corrected Authenticator translations.
+* Compatibility: Guard shared Hub constants when another WP Suite plugin already owns the runtime, avoiding duplicate-constant warnings during updates and CLI operations.
+
+= 2.4.17 =
+* Localization: Added the shared site translation catalog so custom strings resolve consistently across WP Suite plugins and site locales.
+* Authenticator: Apply matching shared-catalog translations to authored labels and nested custom Gutenberg content while preserving unmatched authored text.
+* Dependencies: Updated WP Suite Core to 2.4.2, Gatey Core to 2.3.7, and the bundled WP Suite Hub to 2.5.14 with the Amplify preview.2 catalogue corrections.
+
+= 2.4.16 =
+* Localization: Resolve `system` block language from the active WordPress or multilingual-plugin site locale before falling back to the browser locale, and keep custom translations scoped to each Authenticator instance.
+* Dependency: Updated Gatey to WP Suite Core 2.4.0, Gatey Core 2.3.6, and the exact SmartCloud Amplify UI preview packages containing the 22-language translation fixes.
+
+= 2.4.15 =
+* Compatibility: Updated the bundled WP Suite Hub to 2.5.12 so provider abilities expose operation, draft-safety, and human-approval metadata consistently regardless of which active WP Suite plugin owns the shared runtime.
+
+= 2.4.14 =
+* Compatibility: Declared compatibility with WordPress 7.1.
+
+= 2.4.13 =
+* Security and Multisite: Treat the `redirect_to` return URL as a same-origin browser target instead of rebasing an already prefixed path onto the active subsite. This prevents duplicate path redirects such as `/saas-launch/saas-launch/profile` after sign-in on static or dynamic path-based Multisite sites.
+* Security: Reject cross-origin `redirect_to` targets and fall back to the configured Gatey post-sign-in destination.
+
+= 2.4.12 =
+* Feature: Added a clearly separated Cognito sign-in and sign-out card to Gatey Settings -> WordPress Login for sites that keep WordPress login integration disabled.
+* Security: The admin card signs in only to the configured site Cognito user pool for protected backend API calls. It does not connect a site to a WP Suite workspace or alter the WordPress administrator session.
+* Guidance: Clarified that an Identity Pool is optional for ordinary Cognito JWT authorization, and documented the missing or expired Cognito session cause of protected API `Unauthorized` responses.
+
+= 2.4.11 =
+* Multisite: Resolve selected Gatey pages against the active subsite in browser redirects and Cognito callback configuration, rather than treating `/` and `/slug` as network-root paths.
+* Multisite: Expose the active site URL to the frontend runtime so WordPress-login integration, Sign In, and sign-out flows use one site-local destination.
+
+= 2.4.10 =
+* Multisite: Store shared Hub ownership per site and recognize network-activated owners.
+
+= 2.4.9 =
+* Dependency: Replaced the deprecated SmartCloud Amplify UI 6.16.0 package line with exact supported 6.15.5/3.6.5/6.15.5 versions and rebuilt the shared vendor runtime.
+
+= 2.4.8 =
+* Compatibility: Restored ownership-safe WP Suite Theme CSS fragment updates on WordPress-managed Custom CSS storage.
+
+= 2.4.7 =
+* Feature: Added native, server-rendered Gutenberg fallback content for Authenticator while its React interface and authentication store initialize.
+* Performance: Mounted Authenticator into a dedicated child root so authored fallback content remains visible until React commits.
+* Editor: Added a visible inner-block inserter for Authenticator fallback and customization blocks.
+* Fix: Preserved native rendered Gutenberg child markup inside server-rendered Authenticator fallback content.
+* Compatibility: Preserved pattern-ID shortcode and Elementor rendering, including the selected pattern's nested configuration blocks.
+* Fix: Normalized nested passwordless settings in the WordPress Abilities discovery response without array-to-string warnings.
+* Safety: Exposed only allowlisted passwordless methods and passkey prompt values while preserving the existing passwordless modes field.
+* Packaging: Renamed the bundled shared runtime directory to `smartcloud-wpsuite`.
+* Migration: Made `smartcloud-wpsuite` the canonical admin, option, and REST namespace while retaining legacy aliases for rolling upgrades.
+* Cleanup: Added multisite-aware uninstall removal for Gatey settings and Cognito JWKS transients without touching shared WP Suite licences.
+
+= 2.4.6 =
+* Feature: Added Passkey Settings and Remembered Devices as supported Authenticator screens across blocks, custom areas, Elementor widgets, shortcodes, JavaScript navigation helpers, and the WordPress Abilities contract.
+* Dependencies: Updated the Gatey block toolchain and SmartCloud packages, and removed all known production dependency vulnerabilities.
+* Compatibility: Updated the bundled shared Hub runtime to 2.5.7.
+
+= 2.4.5 =
+* Feature: Improved the Sign In Page and post-authentication redirect selectors with searchable published pages, explicit WordPress Homepage and Posts page targets, and safe clearing.
+* Shared Hub: Added ownership-safe WP Suite Theme CSS fragment updates and hardened the frontend settings bootstrap for CSS-rich configuration values.
+* Compatibility: Updated the bundled shared Hub runtime to 2.5.6.
+
+= 2.4.4 =
+* Fix: Made the shared WP Suite Abilities foundation safe to load from multiple product plugin paths without redeclaring its base provider class.
+* Compatibility: Updated the bundled shared Hub runtime to 2.5.5 so existing sites re-elect a current Hub owner after upgrading.
+
+= 2.4.3 =
+* Feature: Added an optional native WordPress Abilities API provider for Gatey component discovery, schema inspection, validation, materialization, runtime capability reporting, and safe site-settings inspection.
+* Compatibility: The provider loads only when the WordPress Abilities API and the shared WP Suite Hub abilities layer are available, so existing Gatey behavior is unchanged on older WordPress runtimes.
+* Integration: Added a private provider profile for SmartCloud Agent Composer without adding a product-level MCP server or public MCP exposure.
+
+= 2.4.2 =
+* Compatibility: Refined paid-feature handling in preparation for upcoming WP Suite Agency subscriptions.
+
+= 2.4.1 =
+* Docs: Updated WP Suite brand wording and platform positioning across the readme.
+
+= 2.4.0 =
+* Breaking change: Authenticator and Account Attribute now render inside the Shadow DOM, so any site-level CSS overrides must move into shared WP Suite Theme CSS or the block-level `themeOverride` attribute.
+* Performance: Added schedule-after-initial-paint mounting so frontend UI yields the main thread sooner and improves early paint metrics where supported.
+* Feature: Gatey now loads shared WP Suite Theme CSS inside supported shadow-root UI for reusable site-wide component styling.
+* Feature: Added pattern override support so synced patterns can override selected original block attributes without duplicating the whole block setup.
+
+= 2.3.3 =
+Performance: Moved frontend runtime scripts and shared vendor assets to the footer and enabled deferred loading where safe, reducing render-blocking work during initial page load.
+Internal: Improved script loading order so lightweight bootstrap data can be available early without forcing heavier frontend dependencies into the page head.
+
+= 2.3.2 =
+* Fix: Restored the Authenticator frontend CSS rules that were missing from the block view script, including the `.sr-only` helper used to visually hide the optional "Powered by" attribution.
+* Fix: Improved sign-in redirect handling by normalizing current and target URLs before redirecting, preventing site-specific redirect loops after returning from sign-in.
+* Diagnostics: Added optional Gatey login/logout debug logging to help investigate WordPress login redirect issues on affected sites.
+
+= 2.3.1 =
+* Fix: Gatey Patterns now lists only reusable blocks that actually contain the Gatey Authenticator block.
+* Fix: The copied Gatey shortcode now uses `[gatey id="..."]`, matching the shortcode handler.
+* Docs: Added a readme FAQ note clarifying the saved-pattern shortcode format.
+
+= 2.3.0 =
+* Maintenance: Moved the customized AWS Amplify UI React packages to the `@smart-cloud` npm scope.
+* Maintenance: Gatey now uses the `@smart-cloud/aws-amplify-ui-react` package family for its customized Authenticator foundation.
+* Compatibility: Updated the "Tested up to" value for WordPress 7.0.
+* Internal cleanup: Improved long-term dependency ownership and reduced reliance on locally patched upstream frontend packages.
+
+= 2.2.2 =
+* Compatibility: Replaced the previous Cognito token verification dependency with a lightweight Gatey-owned verifier based on `firebase/php-jwt`.
+* Compatibility: JWKS keys are now fetched through the WordPress HTTP API instead of relying on PHP URL file access, improving support for hosts where `allow_url_fopen` is disabled.
+* Reliability: Added WordPress transient caching for Cognito JWKS responses and automatic refresh on key mismatch, improving resilience during Cognito signing key rotation.
+* Security/maintenance: Kept cryptographic JWT verification in a maintained third-party library while moving the Cognito-specific validation logic into Gatey.
+* Internal cleanup: Improved token verification error handling and WordPress.org plugin-check compatibility.
+
+= 2.2.1 =
+* Updated project dependencies.
+* Improved site settings saving so global reCAPTCHA settings are no longer overwritten accidentally.
+
+= 2.2.0 =
+* Compatibility: Updated Gatey admin and block packages for TypeScript 6 and newer WordPress typings.
+* Fix: Resolved typing regressions affecting admin and block code during development and build.
+* UX/Internal: Standardized the InfoLabel / openInfo pattern across nested settings editors for more consistent help-drawer behavior.
+* Build: Improved package compatibility with the updated shared WP Suite dependency stack.
+
+= 2.1.10 =
+* Fix: Adjusted Authenticator mounting behavior so Authenticator screens can fully remount when required.
+* Fix: Prevented issues caused by the previous mount hardening logic in flows where full screen remounting is necessary.
+* Stability: Ensures Authenticator screen transitions and re-rendering work correctly in all supported scenarios.
+
+= 2.1.9 =
+* Fix: Improved frontend block mounting so components can no longer mount multiple times in parallel on the same element.
+* Refactor: Moved the shared race-condition protection into a unified shared helper for more consistent frontend initialization.
+* Stability: Makes frontend mounting more deterministic and reduces duplicate initialization issues.
+
+= 2.1.8 =
+* Fix: Improved Elementor widget parameter handling for more reliable widget configuration and rendering.
+* UX: Gatey widgets now behave more consistently across Elementor-based integrations.
+
+= 2.1.7 =
+* Fix: Stabilized loading of `admin/logger.php` and initialization of the `Logger` class in the admin environment.
+* Fix: Prevented cases where admin PHP pages could break because the logger initialized later than required.
+* Stability: Ensures the logger is reliably available during admin page load across all affected admin screens.
+
+= 2.1.6 =
+* Compatibility: Switched Elementor widget loading to namespace-based registration under `SmartCloud\WPSuite\Gatey`.
+* Stability: Improved shared hub loading and race-condition handling for more reliable startup together with other WP Suite / wpsuite.io plugins.
+* Internal: Hardened plugin bootstrap sequencing to reduce cross-plugin initialization timing issues.
+
+= 2.1.5 =
+* Fixed a race condition during logout in the Authenticator block.
+* Prevented premature redirect to the sign-in page before logout and Cognito token revocation completed.
+
+= 2.1.4 =
+* Improved the robustness of script loading and dependency ordering for shared functions, blocks, and related assets.
+* Added defer loading where possible so scripts no longer block page rendering unnecessarily.
+
+= 2.1.3 =
+* Admin: Added a new "Hide Sign Up" setting in the admin UI to control whether the sign-up option is shown in login and sign-up forms.
+* Admin: Added passwordless configuration options to the admin UI, including hidden authentication methods, preferred authentication method, and passkey registration prompt settings.
+* UX: Makes key sign-in experience settings configurable directly from the plugin admin interface.
+
+= 2.1.2 =
+* Stability: Improved plugin bootstrap order so Gatey can no longer initialize before the shared WP Suite hub when multiple WP Suite plugins load together.
+* Internal: Adjusted hub-loader sequencing and hardened global `WpSuite` namespace initialization to prevent race conditions during startup.
+* Compatibility: Helps ensure more reliable interoperability with other WP Suite plugins that depend on the shared hub lifecycle.
+
+= 2.1.1 =
+* Improvement: updated the shortcode column rendering/behavior.
+
+= 2.1.0 =
+* Moved reCAPTCHA handling and script loading to the shared smartcloud-wpsuite package.
+* Added admin-configurable debug logging for monitoring plugin PHP execution when needed. Requires both WP_DEBUG and WP_DEBUG_LOG to be enabled.
+* Fixed a redirection issue.
+* Simplified attribute handling across all block rendering flows.
+* Renamed the Redux store from wpsuite/gatey to smartcloud/gatey to better align with the naming convention used across other plugins.
+
+= 2.0.15 =
+Fix: Improved WebCrypto polyfill initialization so Gatey loads reliably even in insecure (non-HTTPS) environments.
+Update: Refreshed the bundled Authenticator foundation to support upcoming authentication enhancements (including passwordless login).
+
+= 2.0.14 =
+* Fix: Gutenberg block registration now references the exact `apiVersion` from `block.json`, preventing asset mismatches.
+* Fix: reCAPTCHA UI correctly hides itself, eliminating stray placeholders.
+
+= 2.0.13 =
+* Admin menu update: Gatey admin pages are now grouped under the unified **SmartCloud** top-level menu in WP Admin.
+* Naming cleanup: standardized internal prefixes across PHP, JavaScript, and rendered HTML (classes, IDs, data attributes) using a `smartcloud-gatey` namespace to avoid collisions.
+* Internal refactor only — no functional changes and no impact on existing configurations or frontend behavior.
+
+= 2.0.12 =
+* Change: removed the Authenticator block’s Custom CSS field to align with WordPress.org recommendations. You can still style the block using a custom CSS class and your theme/site styles.
+* Cleanup: standardized PHP variable naming in render templates using the `wpsuite_gatey_` prefix.
+
+= 2.0.11 =
+* Fix: improved Authenticator frontend rendering. Gutenberg layout classes are now applied to the correct wrapper element, so editor layout settings (alignment/width, etc.) reliably carry over to the frontend.
+
+= 2.0.10 =
+* Improvement: standardized chunk naming in gatey-blocks so the dynamically imported custom block parser now has a stable filename (`custom-block-parser.js`).
+* Compatibility: enables static exports by allowing you to include a fixed URL for the chunk (e.g. `[SITE_URL]/wp-content/plugins/gatey/gatey-blocks/dist/custom-block-parser.js`) so all required chunks are available on the static site.
+
+= 2.0.9 =
+* Performance: externalized Mantine CSS to further reduce the plugin payload.
+* Fix: corrected editor asset loading so admin/editor assets are no longer loaded unnecessarily in the Gutenberg editor.
+* Cleanup: removed Amplify reconfiguration from gatey-admin (not needed).
+
+= 2.0.8 =
+* Fix: corrected the admin Mantine asset URL inside the plugin so Mantine loads properly.
+
+= 2.0.7 =
+* Fix: corrected `hub-loader.php` to ensure the shared SmartCloud admin menu loads reliably.
+
+= 2.0.6 =
+* Performance: corrected package entry points so the correct builds are loaded, significantly reducing shipped JS size.
+* Performance: externalized the admin UI Mantine dependency (similar to Amplify), further reducing overall plugin size.
+* Stability: improved plugin bootstrapping by switching from jQuery ready to `DOMContentLoaded` and inlining observer logic, making loading more reliable across frontend, Gutenberg and Elementor.
+
+= 2.0.5 =
+Fix: sanitize resolved configuration to AuthenticatorConfig keys only (prevents unknown keys leaking from getConfig() or site settings).
+
+= 2.0.4 =
+Authenticator: simplified backend config loading by replacing `gatey.cognito.get` with a plain site-key based `fetch` (used by the Gutenberg editor). The Cognito wrapper was unnecessary for this request.
+
+= 2.0.3 =
+Updated the Authenticator block: removed Amplify reconfiguration both on the frontend and in the admin, since the correct Amplify configuration is now provided centrally.
+
+= 2.0.2 =
+Replaced the reCAPTCHA hook with an in-house implementation so it can be used outside React components too (e.g. in plain JS/TS contexts).
+
+= 2.0.1 =
+Improved shared admin menu ownership detection: Fixed a case where the common SmartCloud admin menu could fail to load if the previously “active” plugin no longer existed under wp-content/plugins (e.g., the folder was renamed). The decision logic now also validates the filesystem.
+reCAPTCHA provider update: Switched from the custom reCAPTCHA implementation to react-google-recaptcha-v3.
 
 = 2.0.0 =
 BREAKING: Introduced a unified WP Suite global registry and event-based initialization.
@@ -206,7 +547,7 @@ BREAKING: Introduced a unified WP Suite global registry and event-based initiali
 = 1.10.0 =
 * Refactored the admin codebase behind the WPSuite.io / Connect your Site menu
 * Improved site connection and license management internals
-* Prepared the foundation for upcoming WPSuite plugin integrations
+* Prepared the foundation for upcoming WP Suite plugin integrations
 
 = 1.9.2 =
 * Pro features are now enabled again in the admin interface once a site is registered and connected to wpsuite.io
@@ -229,7 +570,7 @@ The previous release escaped `get_block_wrapper_attributes()` incorrectly, which
 prevented proper rendering of class names, inline styles, and data attributes.
 
 = 1.8.2 =
-Re-enabled the **Hub for WPSuite.io** functionality directly inside Gatey.  
+Re-enabled the **SmartCloud WP Suite** functionality directly inside Gatey.
 This component reconnects your WordPress instance with wpsuite.io for subscription and licence management — previously released as a separate plugin, but re-integrated here following WordPress.org review guidelines.  
 Also improved wp-login synchronization: changing an email address in Cognito no longer prevents successful WordPress login when the WP-login integration is enabled.
 text
@@ -238,8 +579,8 @@ text
 Removed an unnecessary debug log entry from the authentication flow to keep browser and server logs clean.
 
 = 1.8.0 =
-- New integration with the **Hub for WPSuite.io** plugin: licence validation and site connection have been moved into a shared component.
-- Gatey’s admin pages (Settings and Patterns) now appear under the central **WPSuite.io** menu in wp-admin, alongside other WPSuite plugins.
+- New integration with the **SmartCloud WP Suite** plugin: licence validation and site connection have been moved into a shared component.
+- Gatey’s admin pages (Settings and Patterns) now appear under the central **WPSuite.io** menu in wp-admin, alongside other WP Suite plugins.
 - Minor UI refinements and code clean-up to support the new menu structure.
 
 = 1.7.3 =
@@ -360,29 +701,196 @@ Added the JavaScript chunks that were accidentally left out of 1.1.0; all blocks
 
 = 1.1.0 =
 New on-disk configuration system eliminates all front-end config downloads. Config + weekly licence file now live in the WordPress uploads folder (static exports still refresh the licence weekly). Because downloads are gone, **all plans are now flat-priced—there is no longer any “Additional Usage” charge**.
-The admin screen makes it clear whether the site is linked to a WPSuite workspace and whose workspace it is. 
+The admin screen makes it clear whether the site is linked to a WP Suite workspace and whose workspace it is. 
 
-= 1.0.5 =
-Added new style controls (typography, spacing, colours, etc.) to the Account Attribute block and fixed a configuration-loading bug that could prevent the admin UI from appearing.
-
-= 1.0.4 =
-Authenticator block: added optional trigger‑button properties — render a button first, and open the Authenticator only after users click it. Perfect for building lean profile pages (see updated Get Started guide).
-Account block: now supports full Gutenberg styling controls — alignment, custom HTML tag, box‑shadow, spacing (margin/padding), min‑height, typography (font‑size, line‑height, text‑align) and color (background & text).
-
-= 1.0.3 =
-Bumped the Authenticator block version to invalidate cached frontend assets—ensures the updated view.js is loaded. No functional changes.
-
-= 1.0.2 =
-Pro features for an already‑connected site can now be edited even if the WordPress administrator is not logged in to wpsuite.io.
-Fixed [gatey] shortcode: the screen, variation, and colormode attributes are now honoured (previously only the pattern defaults were shown).
-
-= 1.0.1 =
-Authenticator block: added optional “Signing in”, “Signing out” and “Redirecting” message fields, so you no longer need to listen for gatey‑authenticator events for basic feedback. Defaults are empty.
-
-= 1.0.0 =
-Initial release.
+[Earlier Gatey changelog entries](https://github.com/smartcloudsol/gatey/blob/2.6.13/readme.txt#changelog)
 
 == Upgrade Notice ==
+
+= 2.6.15 =
+Update promptly if your sign-in form is blank. Republish static exports so the sign-in page can load its updated authentication module.
+
+= 2.6.14 =
+Republish static exports to load the updated sign-in scripts and styles.
+
+= 2.6.10 =
+Important update for sites using passkey MFA: fixes activation failures and status reporting while preserving existing MFA preferences. Update WP Suite plugins together, then rebuild and republish static exports.
+
+= 2.6.9 =
+Passkey MFA requires WP Suite Cloud 1.1.13 IAM read access or equivalent permissions. Update WP Suite plugins together, then rebuild and republish static exports.
+
+= 2.6.8 =
+Important if MFA is enabled: update to fix a code-confirmation error that can prevent users from completing sign-in. Includes the updated shared WP Suite Hub authentication bundle.
+
+= 2.6.7 =
+Use Gatey with the updated Agent Composer to apply configured WordPress editor mappings. WordPress login integration must be enabled; existing sign-in settings are preserved.
+
+= 2.6.6 =
+Update WP Suite plugins together and reload open administration pages. Existing site connections and settings are preserved.
+
+= 2.6.4 =
+When using multiple WP Suite plugins, update them together and reload open pages before signing in again. Existing sign-in settings are preserved.
+
+= 2.6.3 =
+Update your WP Suite plugins together, then reload the administration page. If prompted, reconnect your existing site.
+
+= 2.6.1 =
+Update the WP Suite plugins together to use the revised shared admin. Saving a profile preserves the active backend; select Active backend explicitly to switch it.
+
+
+= 2.6.0 =
+Update the WP Suite plugins together. Profile changes require a full page reload and may require signing in again; WordPress content remains shared.
+
+= 2.5.1 =
+For static publishing, update exporter and delegated workers to 1.1.84 or later, purge stale source page caches and recrawl affected pages. Shared Hub 2.6.1 retains existing settings and ownership safeguards.
+
+= 2.5.0 =
+Admin tasks, setup and Advanced settings share a product page; existing settings and URLs remain. Cognito region is derived from the user pool ID. Setup accepts an optional Identity Pool for IAM access. Existing WordPress login integration and role mappings are unchanged.
+
+= 2.4.16 =
+Recommended for multilingual sites and sites using per-block custom Authenticator translations.
+
+= 2.4.15 =
+Recommended for sites running AI Kit or other Composer ability providers alongside Gatey. The shared Hub now preserves operation and review-safety metadata independently of runtime ownership order.
+
+= 2.4.14 =
+Declares compatibility with WordPress 7.1.
+
+= 2.4.12 =
+Recommended when AI Kit or Flow admin APIs use your own Cognito user pool: Gatey Settings -> WordPress Login now offers a separate protected-backend session without replacing the standard WordPress login.
+
+= 2.4.10 =
+Recommended for multisite installations using the shared WP Suite Hub.
+
+= 2.4.9 =
+Recommended dependency refresh away from deprecated SmartCloud Amplify UI releases.
+
+= 2.4.8 =
+Recommended compatibility update for Starter-managed WP Suite Theme CSS.
+
+= 2.4.7 =
+Recommended feature and compatibility update. Adds crawler-visible Authenticator fallbacks, fixes nested passwordless discovery, migrates the shared runtime namespace, and adds plugin-owned uninstall cleanup while preserving shortcode, Elementor, and shared licence behavior.
+
+= 2.4.6 =
+Recommended update for sites using passkeys or remembered Cognito devices. Existing Authenticator blocks and shortcodes remain compatible.
+
+= 2.4.5 =
+Recommended update for clearer authentication redirect configuration and safe shared WP Suite Theme CSS handling. Existing redirect values remain compatible.
+
+= 2.4.4 =
+Recommended compatibility update for sites running multiple WP Suite plugins. It prevents a shared Abilities class redeclaration during plugin loading or updates.
+
+= 2.4.3 =
+Recommended update for SmartCloud Agent Composer provider integration testing. No configuration changes are required, and the new Abilities provider remains inactive when the WordPress Abilities API is unavailable.
+
+= 2.4.2 =
+Recommended compatibility update in preparation for upcoming WP Suite Agency subscriptions. No configuration changes are required.
+
+= 2.4.1 =
+No urgent update required; this is a documentation-only readme update.
+
+= 2.4.0 =
+Breaking styling update. Authenticator and Account Attribute now render in the Shadow DOM; move any site CSS overrides into shared WP Suite Theme CSS or the block-level `themeOverride` setting.
+
+= 2.3.3 =
+Recommended performance update. Frontend scripts now load later and defer where safe, reducing render-blocking work while preserving existing plugin behavior.
+
+= 2.3.2 =
+Recommended update. Restores missing Authenticator frontend CSS, fixes a site-specific post-login redirect loop, and adds optional login/logout diagnostics for troubleshooting affected setups.
+
+= 2.3.1 =
+Recommended update if you use Gatey Patterns or copy shortcodes from wp-admin; this release filters the list to real Gatey patterns and fixes the copied shortcode to use the required `id` attribute.
+
+= 2.3.0 =
+Recommended update. Gatey now uses Smart Cloud scoped Amplify UI packages for its customized Authenticator foundation and has been tested with WordPress 7.0. No configuration changes are required.
+
+= 2.2.2 =
+Recommended update. Improves Cognito JWT verification compatibility on restrictive hosting environments and replaces a small upstream dependency with Gatey-owned WordPress-compatible verification logic.
+
+= 2.2.1 =
+This release updates dependencies and improves site settings persistence so saving Gatey settings no longer overwrites the shared global reCAPTCHA configuration unintentionally.
+
+= 2.2.0 =
+Recommended compatibility update. Aligns Gatey admin and blocks with TypeScript 6 and newer WordPress typings, and improves consistency of help-drawer behavior across nested settings editors.
+
+= 2.1.10 =
+Recommended update. Fixes Authenticator mounting so screens that require a full remount now work correctly again. Important update for sites using the Authenticator UI.
+
+= 2.1.9 =
+Recommended update. Improves frontend mounting reliability by preventing parallel duplicate mounts on the same element and moving race-condition protection to a shared helper.
+
+= 2.1.8 =
+Recommended update. Improves Elementor widget parameter handling for more reliable behavior in Elementor-based layouts.
+
+= 2.1.7 =
+Recommended stability update. Fixes an admin-side loading issue where the Logger class could initialize too late in certain cases, causing affected PHP-based admin pages to break.
+
+= 2.1.6 =
+Recommended stability and compatibility update. This release updates Elementor widget loading to namespace-based registration and improves shared hub loading to better prevent race-condition issues when multiple WP Suite plugins are active.
+
+= 2.1.5 =
+This release fixes a logout race condition in the Authenticator block that could redirect users too early and leave them signed in unexpectedly.
+
+= 2.1.4 =
+This release improves how Gatey loads scripts and resolves dependencies, with broader use of deferred loading to reduce render-blocking during page load.
+
+= 2.1.3 =
+Adds new admin settings for sign-in experience control. You can now configure whether the sign-up option is hidden, and manage passwordless authentication options directly from the Gatey admin UI.
+
+= 2.1.2 =
+Recommended stability update for sites running multiple WP Suite plugins together. This release hardens startup order so Gatey cannot initialize before the shared hub, preventing race-condition issues around the global `WpSuite` namespace and shared plugin bootstrapping.
+
+= 2.1.1 =
+Includes updated shortcode column handling. Recommended update.
+
+= 2.1.0 =
+This release moves reCAPTCHA integration into the shared WP Suite hub, adds optional admin-side debug logging, fixes a redirection issue, simplifies block rendering internals, and renames the Redux store from wpsuite/gatey to smartcloud/gatey.
+
+= 2.0.15 =
+Recommended update. Improves WebCrypto polyfill loading for non-HTTPS / non-secure contexts (local dev, staging, embedded previews) and updates the underlying Authenticator foundation in preparation for upcoming passwordless login support.
+
+= 2.0.14 =
+Update to keep Gutenberg block assets loading correctly (block.json `apiVersion` now matches WordPress core expectations) and to prevent reCAPTCHA placeholders from lingering.
+
+= 2.0.13 =
+This update aligns Gatey with the new unified **SmartCloud** admin menu and standardizes internal naming and prefixes.
+No configuration changes are required, and existing sites will continue to work without modification.
+
+= 2.0.12 =
+The Authenticator block no longer includes a built-in Custom CSS field. If you need extra styling, add a CSS class in the block’s “Additional CSS class(es)” field and define the styles in your theme or site CSS. Also includes internal PHP naming cleanup (`wpsuite_gatey_` prefix).
+
+= 2.0.11 =
+Fixes an Authenticator layout issue where Gutenberg editor layout settings didn’t always apply on the frontend. Recommended update.
+
+= 2.0.10 =
+Improves static export compatibility by giving the dynamically imported custom block parser a stable chunk name (`custom-block-parser.js`). You can now reliably add the fixed chunk URL as an extra exported asset.
+
+= 2.0.9 =
+Further reduces plugin size (Mantine CSS externalized), fixes unnecessary Gutenberg editor asset loading, and removes unused Amplify reconfiguration in gatey-admin. Recommended update.
+
+= 2.0.8 =
+Fixes Mantine loading in the admin UI by correcting the plugin-internal asset URL. Recommended update.
+
+= 2.0.7 =
+Fixes `hub-loader.php` to improve reliability of loading the shared SmartCloud admin menu. Recommended update.
+
+= 2.0.6 =
+Performance + stability update: smaller JS payload and more reliable loading across frontend, Gutenberg and Elementor. Recommended update.
+
+= 2.0.5 =
+Configuration hardening update: the plugin now keeps only AuthenticatorConfig keys when resolving settings, avoiding issues caused by extra/unexpected config fields.
+
+= 2.0.4 =
+Authenticator now fetches backend config via a simple site-key based request instead of `gatey.cognito.get`. No action required.
+
+= 2.0.3 =
+Authenticator no longer reconfigures Amplify (frontend/admin). Amplify config is now injected centrally, improving stability and reducing side effects.
+
+= 2.0.2 =
+Updated the reCAPTCHA hook to an in-house version so reCAPTCHA is available outside React components as well.
+
+= 2.0.1 =
+Fixes shared WPSuite.io menu loading when an “active” plugin folder is missing (e.g., renamed). Also switches reCAPTCHA v3 to react-google-recaptcha-v3. Recommended update.
 
 = 2.0.0 =
 New WP Suite plugin registry + ready events. Prefer `globalThis.WpSuite.plugins.gatey` and listen for `wpsuite:gatey:ready`. Legacy `Gatey.*` and `Gatey.cognito.store` still work but are deprecated.
@@ -397,7 +905,7 @@ No action is required after updating.
 
 = 1.10.0 =
 This update refactors the internal admin code for WPSuite.io site connection and license handling.
-No action is required after updating. Recommended for compatibility with upcoming WPSuite plugins.
+No action is required after updating. Recommended for compatibility with upcoming WP Suite plugins.
 
 = 1.9.2 =
 This update restores access to Pro features in the admin interface for sites that are registered and connected to wpsuite.io.
@@ -413,14 +921,14 @@ No configuration changes are required. Updating is recommended for improved perf
 Important fix — update immediately if your Gatey blocks (Authenticator, Account Attribute, or Form Field) lost styling or alignment. The previous version escaped wrapper attributes incorrectly; this update restores proper class, style, and data-* handling while keeping the output secure.
 
 = 1.8.2 =
-Update to restore the built-in Hub for WPSuite.io component (site connection, subscription, and licence management) and to fix a wp-login sync issue where Cognito email changes blocked login.
+Update to restore the built-in SmartCloud WP Suite component (site connection, subscription, and licence management) and to fix a wp-login sync issue where Cognito email changes blocked login.
 
 = 1.8.1 =
 Update to remove an obsolete log line — no functional change, but results in cleaner logs during sign-in and sign-up operations.
 
 = 1.8.0 =
-Update to migrate licence and site-connection handling into the shared **Hub for WPSuite.io** plugin. 
-Gatey now appears under the central WPSuite.io menu in wp-admin, and will show clear guidance if the Hub plugin is missing or not connected. 
+Update to migrate licence and site-connection handling into the shared **SmartCloud WP Suite** plugin.
+Gatey now appears under the central SmartCloud menu in wp-admin, and will show clear guidance if the Hub plugin is missing or not connected. 
 Install the Hub plugin to continue using Pro features.
 
 = 1.7.3 =
@@ -550,4 +1058,3 @@ You can now customise the messages shown while users are signing in, signing out
 
 = 1.0.0 =
 Initial stable release.
-
